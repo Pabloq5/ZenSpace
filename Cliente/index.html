@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenSpace</title>
+    <link rel="stylesheet" href="./assets/style.css"> 
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo">
+            <a href="index.html"><img src="./images/logo.png" alt="Logo ZenSpace" width="110" height="35"></a>
+        </div>
+        <nav class="menu">
+            <a href="index.html" class="link">Inicio</a>
+            <a href="./catalogo.html" class="link">Catalogo</a>
+            <a href="./visualizador.html" class="link">Visualizador 3D</a>
+        </nav>
+        <nav class="menu_1">
+            <button type="button" class="btn-favoritos-nav" id="btn-favoritos-nav" title="Mis Favoritos">
+                <i class="bi bi-heart"></i>
+                <span class="badge-favoritos-contador" id="badge-fav-contador">0</span>
+            </button>
+            <a href="./carrito.html" class="btn-carrito"><i class="bi bi-basket"></i></a>
+            <a href="./login.html" class="btn-perfil"><i class="bi bi-person"></i></a>
+        </nav>
+    </header>
+
+<main id="app-contenido">
+    <section class="bienvenida">
+        <h1>Bienvenido a ZenSpace</h1>
+        <p>Explora nuestra colección de productos únicos y descubre lo mejor en diseño y calidad.</p>
+    </section>
+       
+    <section class="destacadas-seccion">
+        <h2>Productos Destacados</h2>
+
+        <div class="grid-catalogo" id="grid-productos-destacados">
+            <!-- Cargando productos desde MongoDB... -->
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">
+                <p><i class="bi bi-arrow-repeat" style="font-size: 24px; animation: spin 1s infinite linear;"></i></p>
+                <p>Cargando piezas ZenSpace...</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>&copy; 2026 ZenSpace. Todos los derechos reservados.</p>
+</footer>
+<script src="./assets/js/app.js"></script>
+<script src="./assets/js/resenas.js"></script>
+</body>
+</html>

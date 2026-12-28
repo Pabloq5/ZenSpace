@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenSpace - Reseñas</title>
+    <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="barra_lateral">
+        <div class="logo">
+            <h1><i class="bi bi-flower1" style="color:#849B87; margin-right:6px;"></i>ZenSpace</h1>
+        </div>
+        <nav class="menu">
+            <a href="./dashboard.html">
+                <i class="bi bi-house-door"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="./productos.html">
+                <i class="bi bi-box-seam"></i>
+                <span>Catálogo</span>
+            </a>
+            <a href="./pedidos.html">
+                <i class="bi bi-cart3"></i>
+                <span>Pedidos</span>
+            </a>
+            <a href="./usuarios.html">
+                <i class="bi bi-people"></i>
+                <span>Clientes</span>
+            </a>
+            <a href="./resenas.html" class="active">
+                <i class="bi bi-star"></i>
+                <span>Reseñas</span>
+            </a>
+            <a href="./cupones.html">
+                <i class="bi bi-ticket-perforated"></i>
+                <span>Cupones</span>
+            </a>
+            <a href="/index.html">
+                <i class="bi bi-shop-window"></i>
+                <span>Ver Tienda</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="acciones_contenido">
+        <header class="barra_superior">
+            <div class="busqueda_general">
+                <i class="bi bi-search"></i>
+                <input type="text" id="busqueda-global-admin" placeholder="Buscar pedidos, clientes, productos...">
+            </div>
+
+            <div class="opciones_usaurio">
+                <div class="notificaciones">
+                    <i class="bi bi-bell"></i>
+                </div>
+                <div class="usario">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Usuario Zen</span>
+                    <i class="bi bi-chevron-down arrow"></i>
+                </div>
+            </div>
+        </header>
+
+        <section class="contenido">
+            <div class="informacion_cabecera" style="margin-bottom:14px;">
+                <div class="titulo_cabecera">
+                    <h2>Moderación de Reseñas</h2>
+                    <p>Revisa, aprueba o elimina las calificaciones y comentarios de tus clientes</p>
+                </div>
+            </div>
+
+            <!-- MINI-KPIs -->
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:14px;">
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#eef2ee; color:#2d3e33; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-chat-square-text"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Total reseñas</p>
+                        <strong id="kpi-res-total" style="font-size:15px; color:#222b25;">0 reseñas</strong>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#f7eed6; color:#9a6e1f; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Calificación promedio</p>
+                        <strong id="kpi-res-promedio" style="font-size:15px; color:#222b25;">0.0 / 5.0</strong>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#f9e6e6; color:#a94442; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-flag"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Calificación baja (&le; 2★)</p>
+                        <strong id="kpi-res-bajas" style="font-size:15px; color:#222b25;">0 por revisar</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contenedor_pedidos">
+                <div class="barra_herramientas">
+                    <div class="buscador_pedidos">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="buscador-resenas-admin" placeholder="Buscar por producto o cliente...">
+                    </div>
+                    <div class="filtros_pedidos">
+                        <select id="filtro-estrellas-resenas" class="boton_filtro" style="outline:none;">
+                            <option value="todos">Estrellas: Todas</option>
+                            <option value="5">5 estrellas</option>
+                            <option value="4">4 estrellas</option>
+                            <option value="3">3 estrellas</option>
+                            <option value="2">2 estrellas</option>
+                            <option value="1">1 estrella</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="contenedor_tabla">
+                    <table class="tabla_pedidos">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cliente</th>
+                                <th>Calificación</th>
+                                <th>Comentario</th>
+                                <th>Fecha</th>
+                                <th style="text-align:center;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-tabla-resenas">
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:30px; color:#888;">
+                                    Cargando reseñas desde MongoDB...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+</div>
+
+<script src="./assets/js/appadmin.js"></script>
+</body>
+</html>

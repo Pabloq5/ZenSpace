@@ -1,447 +1,207 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>ZenSpace - Dashboard</title>
-
-<link rel="stylesheet" href="./assets/style.css">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenSpace - Dashboard</title>
+    <link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
-<div class="desboard">
+<div class="dashboard">
 
-<aside class="barra_lateral">
-
-    <div class="logo">
-        <h1>ZenSpace</h1>
-    </div>
-
-    <nav class="menu">
-
-        <a href="./dashboard.html" class="active">
-            <i class="bi bi-house-door"></i>
-            <span>Inicio</span>
-        </a>
-
-        <a href="./productos.html">
-            <i class="bi bi-box-seam"></i>
-            <span>Catálogo</span>
-        </a>
-
-        <a href="./pedidos.html">
-            <i class="bi bi-cart3"></i>
-            <span>Pedidos</span>
-        </a>
-
-        <a href="../Cliente/index.html">
-            <i class="bi bi-shop-window"></i>
-            <span>Ver Tienda</span>
-        </a>
-
-    </nav>
-</aside>
-
-<main class="acciones_contenido">
-
-    <header class="barra_superior">
-
-        <div class="busqueda_general">
-            <i class="bi bi-search"></i>
-            <input
-                type="text"
-                placeholder="Buscar pedidos, clientes, productos..."
-            >
+    <aside class="barra_lateral">
+        <div class="logo">
+            <h1><i class="bi bi-flower1" style="color:#849B87; margin-right:6px;"></i>ZenSpace</h1>
         </div>
+        <nav class="menu">
+            <a href="./dashboard.html" class="active">
+                <i class="bi bi-house-door"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="./productos.html">
+                <i class="bi bi-box-seam"></i>
+                <span>Catálogo</span>
+            </a>
+            <a href="./pedidos.html">
+                <i class="bi bi-cart3"></i>
+                <span>Pedidos</span>
+            </a>
+            <a href="./usuarios.html">
+                <i class="bi bi-people"></i>
+                <span>Clientes</span>
+            </a>
+            <a href="./resenas.html">
+                <i class="bi bi-star"></i>
+                <span>Reseñas</span>
+            </a>
+            <a href="./cupones.html">
+                <i class="bi bi-ticket-perforated"></i>
+                <span>Cupones</span>
+            </a>
+            <a href="/index.html">
+                <i class="bi bi-shop-window"></i>
+                <span>Ver Tienda</span>
+            </a>
+        </nav>
+    </aside>
 
-        <div class="opciones_usaurio">
-
-            <div class="notificaciones">
-                <i class="bi bi-bell"></i>
+    <main class="acciones_contenido">
+        <header class="barra_superior">
+            <div class="busqueda_general">
+                <i class="bi bi-search"></i>
+                <input type="text" id="busqueda-global-admin" placeholder="Buscar pedidos, clientes, productos...">
             </div>
 
-            <div class="usario">
-                <i class="bi bi-person-circle"></i>
-                <span>Usuario Zen</span>
-                <i class="bi bi-chevron-down"></i>
+            <div class="opciones_usaurio">
+                <div class="notificaciones" title="Notificaciones">
+                    <i class="bi bi-bell"></i>
+                </div>
+                <div class="usario">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Usuario Zen</span>
+                    <i class="bi bi-chevron-down arrow"></i>
+                </div>
             </div>
+        </header>
 
-        </div>
-    </header>
-
-    <section class="contenido">
-
-        <div class="cabecera_dashboard">
-            <div>
-                <h2>
-                    Dashboard Principal
-                </h2>
-                <p>
-                    Resumen general de operaciones y KPIs
-                </p>
-            </div>
-
-            <button class="boton_exportar">
-                <i class="bi bi-download"></i>
-                Exportar Reporte
-            </button>
-        </div>
-
-        <div class="tarjetas_indicadores">
-
-            <div class="tarjeta_indicador">
-
-                <div class="cabecera_tarjeta">
-
-                    <div class="icono_indicador">
-                        <i class="bi bi-currency-dollar"></i>
-                    </div>
-
-                    <span class="variacion positiva">
-                        +14.5% ↗
-                    </span>
+        <section class="contenido">
+            <div class="cabecera_dashboard">
+                <div>
+                    <h2>Dashboard Principal</h2>
+                    <p>Resumen general de operaciones y KPIs en tiempo real</p>
                 </div>
 
-                <p>
-                    Ventas del Día
-                </p>
-
-                <h3>
-                    $12,450
-                </h3>
-            </div>
-
-            <div class="tarjeta_indicador">
-
-                <div class="cabecera_tarjeta">
-
-                    <div class="icono_indicador">
-                        <i class="bi bi-clock"></i>
-                    </div>
-
-                    <span class="variacion positiva">
-                        -2.4% ↘
-                    </span>
-                </div>
-                <p>
-                    Pedidos Pendientes
-                </p>
-
-                <h3>
-                    34
-                </h3>
-            </div>
-
-            <div class="tarjeta_indicador">
-
-                <div class="cabecera_tarjeta">
-
-                    <div class="icono_indicador">
-                        <i class="bi bi-exclamation-circle"></i>
-                    </div>
-
-                    <span class="variacion negativa">
-                        +5.1% ↗
-                    </span>
-
-                </div>
-                <p>
-                    Stock Bajo (&lt; 10 und)
-                </p>
-
-                <h3>
-                    12
-                </h3>
-            </div>
-
-            <div class="tarjeta_indicador">
-
-                <div class="cabecera_tarjeta">
-
-                    <div class="icono_indicador">
-                        <i class="bi bi-people"></i>
-                    </div>
-
-                    <span class="variacion positiva">
-                        +28.4% ↗
-                    </span>
-
-                </div>
-                <p>
-                    Nuevos Clientes
-                </p>
-
-                <h3>
-                    128
-                </h3>
-            </div>
-        </div>
-
-        <div class="zona_dashboard">
-
-            <div class="contenedor_grafico">
-
-                <div class="titulo_grafico">
-                    <h3>
-                        Ventas Semanales vs. Puntos Redimidos
-                    </h3>
-                </div>
-
-                <div class="grafico">
-
-                    <div class="linea_grafico linea_10000">
-                        <span>10000</span>
-                    </div>
-
-                    <div class="linea_grafico linea_7500">
-                        <span>7500</span>
-                    </div>
-
-                    <div class="linea_grafico linea_5000">
-                        <span>5000</span>
-                    </div>
-
-                    <div class="linea_grafico linea_2500">
-                        <span>2500</span>
-                    </div>
-
-                    <div class="linea_grafico linea_0">
-                        <span>0</span>
-                    </div>
-
-                    <svg
-                        class="grafico_lineas"
-                        viewBox="0 0 700 220"
-                        preserveAspectRatio="none"
-                    >
-
-                        <polyline
-                            points="45,120 150,140 255,150 360,135 465,150 570,140 675,125"
-                            fill="none"
-                            stroke="#1d3f72"
-                            stroke-width="2"
-                        />
-
-                        <path
-                            d="
-                            M45 140
-                            C90 150 120 160 150 150
-                            C190 135 220 115 255 55
-                            C290 85 325 120 360 120
-                            C395 105 430 90 465 105
-                            C500 115 535 120 570 115
-                            C610 108 640 105 675 100
-                            "
-                            fill="none"
-                            stroke="#10b981"
-                            stroke-width="2"
-                        />
-
-
-                        <!-- PUNTOS VENTAS -->
-
-                        <circle cx="45" cy="120" r="3" class="punto_ventas"/>
-                        <circle cx="150" cy="140" r="3" class="punto_ventas"/>
-                        <circle cx="255" cy="150" r="3" class="punto_ventas"/>
-                        <circle cx="360" cy="135" r="3" class="punto_ventas"/>
-                        <circle cx="465" cy="150" r="3" class="punto_ventas"/>
-                        <circle cx="570" cy="140" r="3" class="punto_ventas"/>
-                        <circle cx="675" cy="125" r="3" class="punto_ventas"/>
-
-
-                        <!-- PUNTOS REDIMIDOS -->
-
-                        <circle cx="45" cy="140" r="3" class="punto_redimidos"/>
-                        <circle cx="150" cy="150" r="3" class="punto_redimidos"/>
-                        <circle cx="255" cy="55" r="3" class="punto_redimidos"/>
-                        <circle cx="360" cy="120" r="3" class="punto_redimidos"/>
-                        <circle cx="465" cy="105" r="3" class="punto_redimidos"/>
-                        <circle cx="570" cy="115" r="3" class="punto_redimidos"/>
-                        <circle cx="675" cy="100" r="3" class="punto_redimidos"/>
-
-                    </svg>
-
-
-                    <!-- DÍAS -->
-
-                    <div class="dias_grafico">
-
-                        <span>Lun</span>
-                        <span>Mar</span>
-                        <span>Mié</span>
-                        <span>Jue</span>
-                        <span>Vie</span>
-                        <span>Sáb</span>
-                        <span>Dom</span>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- LEYENDA -->
-
-                <div class="leyenda_grafico">
-
-                    <div>
-
-                        <span class="punto_leyenda ventas"></span>
-
-                        <span>
-                            Ventas ($)
-                        </span>
-
-                    </div>
-
-
-                    <div>
-
-                        <span class="punto_leyenda redimidos"></span>
-
-                        <span>
-                            Puntos Redimidos
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="contenedor_transacciones">
-
-                <div class="cabecera_transacciones">
-                    <h3>
-                        Últimas Transacciones
-                    </h3>
-
-                    <button class="boton_opciones">
-                        <i class="bi bi-three-dots-vertical"></i>
-                    </button>
-                </div>
-
-                <div class="transaccion">
-
-                    <div class="informacion_transaccion">
-                        <strong>
-                            #1052
-                        </strong>
-
-                        <span>
-                            Empresa SA
-                        </span>
-
-                        <small>
-                            Hoy, 10:42 AM
-                        </small>
-                    </div>
-
-                    <div class="detalle_transaccion">
-                        <strong>
-                            $1540.00
-                        </strong>
-
-                        <span class="estado_transaccion aprobado">
-                            Aprobado
-                        </span>
-                    </div>
-                </div>
-
-                <div class="transaccion">
-
-                    <div class="informacion_transaccion">
-                        <strong>
-                            #1053
-                        </strong>
-
-                        <span>
-                            Roberto Gómez
-                        </span>
-
-                        <small>
-                            Hoy, 09:15 AM
-                        </small>
-                    </div>
-
-
-                    <div class="detalle_transaccion">
-                        <strong>
-                            $320.50
-                        </strong>
-
-                        <span class="estado_transaccion pendiente">
-                            Pendiente
-                        </span>
-                    </div>
-                </div>
-
-                <div class="transaccion">
-
-                    <div class="informacion_transaccion">
-                        <strong>
-                            #1054
-                        </strong>
-
-                        <span>
-                            Muebles Zen
-                        </span>
-
-                        <small>
-                            Ayer, 16:30 PM
-                        </small>
-                    </div>
-
-                    <div class="detalle_transaccion">
-                        <strong>
-                            $2100.00
-                        </strong>
-
-                        <span class="estado_transaccion aprobado">
-                            Aprobado
-                        </span>
-                    </div>
-                </div>
-
-                <div class="transaccion">
-
-                    <div class="informacion_transaccion">
-                        <strong>
-                            #1055
-                        </strong>
-
-                        <span>
-                            Ana Martínez
-                        </span>
-
-                        <small>
-                            Ayer, 14:20 PM
-                        </small>
-                    </div>
-
-                    <div class="detalle_transaccion">
-                        <strong>
-                            $85.00
-                        </strong>
-
-                        <span class="estado_transaccion cancelado">
-                            Cancelado
-                        </span>
-                    </div>
-                </div>
-
-                <button class="ver_transacciones">
-                    Ver todas las transacciones
+                <button class="boton_exportar" id="btn-exportar-reporte" type="button">
+                    <i class="bi bi-download"></i>
+                    Exportar Reporte
                 </button>
             </div>
-        </div>
-    </section>
-</main>
+
+            <!-- TARJETAS DE INDICADORES -->
+            <div class="tarjetas_indicadores">
+                <div class="tarjeta_indicador">
+                    <div class="cabecera_tarjeta">
+                        <div class="icono_indicador">
+                            <i class="bi bi-currency-dollar"></i>
+                        </div>
+                        <span class="variacion positiva" id="kpi-ventas-var">Hoy</span>
+                    </div>
+                    <p>Ventas del Día</p>
+                    <h3 id="kpi-ventas-dia">$0.00</h3>
+                </div>
+
+                <div class="tarjeta_indicador">
+                    <div class="cabecera_tarjeta">
+                        <div class="icono_indicador">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <span class="variacion positiva" id="kpi-pendientes-var">Activos</span>
+                    </div>
+                    <p>Pedidos Pendientes</p>
+                    <h3 id="kpi-pedidos-pendientes">0</h3>
+                </div>
+
+                <div class="tarjeta_indicador">
+                    <div class="cabecera_tarjeta">
+                        <div class="icono_indicador">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </div>
+                        <span class="variacion negativa" id="kpi-stock-var">Alerta</span>
+                    </div>
+                    <p>Stock Bajo (&lt; 10 und)</p>
+                    <h3 id="kpi-stock-bajo">0</h3>
+                </div>
+
+                <div class="tarjeta_indicador">
+                    <div class="cabecera_tarjeta">
+                        <div class="icono_indicador">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <span class="variacion positiva" id="kpi-clientes-var">Total</span>
+                    </div>
+                    <p>Clientes Registrados</p>
+                    <h3 id="kpi-nuevos-clientes">0</h3>
+                </div>
+            </div>
+
+            <!-- ZONA INFERIOR -->
+            <div class="zona_dashboard">
+                <div class="contenedor_grafico" style="height:260px; display:flex; flex-direction:column;">
+                    <div class="titulo_grafico" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h3 style="margin:0;">Ventas Semanales vs. Puntos Generados</h3>
+                        <span style="font-size:11px; color:#6c756e; background:#faf8f5; border:1px solid #e6e0d6; padding:3px 9px; border-radius:999px;">
+                            Últimos 7 días
+                        </span>
+                    </div>
+
+                    <div style="position:relative; flex:1; min-height:0; width:100%;">
+                        <canvas id="chart-ventas-zen"></canvas>
+                    </div>
+                </div>
+
+                <div class="contenedor_transacciones" style="height:260px;">
+                    <div class="cabecera_transacciones">
+                        <h3>Últimas Transacciones</h3>
+                        <button class="boton_opciones" type="button" id="btn-refrescar-dashboard" title="Actualizar datos">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                    </div>
+
+                    <div id="lista-ultimas-transacciones" style="flex:1; overflow-y:auto;">
+                        <p style="text-align:center; padding:25px 10px; font-size:12px; color:#888;">
+                            Cargando transacciones...
+                        </p>
+                    </div>
+
+                    <button class="ver_transacciones" type="button" onclick="window.location.href='./pedidos.html'">
+                        Ver todas las transacciones
+                    </button>
+                </div>
+            </div>
+
+            <!-- ZONA EXTRA: ALERTAS Y ACCIONES RÁPIDAS -->
+            <div style="display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(240px, 1fr); gap:14px; margin-top:14px;">
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:16px; box-shadow:0 2px 10px rgba(45,62,51,0.04);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #f0ebe2; padding-bottom:8px;">
+                        <h3 style="font-size:13px; color:#2d3e33; margin:0;"><i class="bi bi-box-seam" style="margin-right:6px; color:#849b87;"></i>Estado del Inventario</h3>
+                        <a href="./productos.html" style="font-size:11px; color:#849b87; text-decoration:none; font-weight:600;">Ver catálogo →</a>
+                    </div>
+                    <div id="resumen-stock-dashboard" style="display:flex; flex-direction:column; gap:8px; font-size:12px; color:#4b5563;">
+                        <div style="display:flex; justify-content:space-between; padding:8px 10px; background:#faf8f5; border-radius:8px; border:1px solid #f0ebe2;">
+                            <span>Productos con stock bajo (&lt; 10 und)</span>
+                            <strong style="color:#b85c5c;">Revisar en Catálogo</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:8px 10px; background:#faf8f5; border-radius:8px; border:1px solid #f0ebe2;">
+                            <span>Estado general de la tienda</span>
+                            <strong style="color:#2d5a3b;">Activa · En línea</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:16px; box-shadow:0 2px 10px rgba(45,62,51,0.04);">
+                    <h3 style="font-size:13px; color:#2d3e33; margin:0 0 12px 0; border-bottom:1px solid #f0ebe2; padding-bottom:8px;"><i class="bi bi-lightning-charge" style="margin-right:6px; color:#849b87;"></i>Acciones Rápidas</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <a href="./productos.html" style="display:flex; align-items:center; gap:6px; padding:10px; background:#faf8f5; border:1px solid #e6e0d6; border-radius:8px; text-decoration:none; color:#2d3e33; font-size:12px; font-weight:500;">
+                            <i class="bi bi-plus-circle" style="color:#849b87;"></i> Nuevo producto
+                        </a>
+                        <a href="./pedidos.html" style="display:flex; align-items:center; gap:6px; padding:10px; background:#faf8f5; border:1px solid #e6e0d6; border-radius:8px; text-decoration:none; color:#2d3e33; font-size:12px; font-weight:500;">
+                            <i class="bi bi-truck" style="color:#849b87;"></i> Ver envíos
+                        </a>
+                        <a href="/index.html" target="_blank" style="display:flex; align-items:center; gap:6px; padding:10px; background:#faf8f5; border:1px solid #e6e0d6; border-radius:8px; text-decoration:none; color:#2d3e33; font-size:12px; font-weight:500;">
+                            <i class="bi bi-shop" style="color:#849b87;"></i> Abrir tienda
+                        </a>
+                        <a href="/catalogo.html" target="_blank" style="display:flex; align-items:center; gap:6px; padding:10px; background:#faf8f5; border:1px solid #e6e0d6; border-radius:8px; text-decoration:none; color:#2d3e33; font-size:12px; font-weight:500;">
+                            <i class="bi bi-grid" style="color:#849b87;"></i> Catálogo público
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="./assets/js/appadmin.js"></script>
 </body>
 </html>

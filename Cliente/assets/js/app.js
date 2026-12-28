@@ -2754,13 +2754,13 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
 
-    // Re-renderizar productos del carrito
-    const nuevoContenedor = seccionCarritoSPA.querySelector('.productos-carrito');
-    if (nuevoContenedor) {
-      // Re-ejecutar renderizado
-      renderizarCarrito();
-    }
-    inicializarBotonFinalizarCarrito();
+          // Re-renderizar productos del carrito
+              const nuevoContenedor = seccionCarritoSPA.querySelector('.productos-carrito');
+              if (nuevoContenedor) {
+                window.location.reload();
+                return;
+              }
+              inicializarBotonFinalizarCarrito();
   }
 
   inicializarBotonFinalizarCarrito();

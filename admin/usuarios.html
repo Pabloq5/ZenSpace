@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenSpace - Clientes</title>
+    <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="barra_lateral">
+        <div class="logo">
+            <h1><i class="bi bi-flower1" style="color:#849B87; margin-right:6px;"></i>ZenSpace</h1>
+        </div>
+        <nav class="menu">
+            <a href="./dashboard.html">
+                <i class="bi bi-house-door"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="./productos.html">
+                <i class="bi bi-box-seam"></i>
+                <span>Catálogo</span>
+            </a>
+            <a href="./pedidos.html">
+                <i class="bi bi-cart3"></i>
+                <span>Pedidos</span>
+            </a>
+            <a href="./usuarios.html" class="active">
+                <i class="bi bi-people"></i>
+                <span>Clientes</span>
+            </a>
+            <a href="./resenas.html">
+                <i class="bi bi-star"></i>
+                <span>Reseñas</span>
+            </a>
+            <a href="./cupones.html">
+                <i class="bi bi-ticket-perforated"></i>
+                <span>Cupones</span>
+            </a>
+            <a href="/index.html">
+                <i class="bi bi-shop-window"></i>
+                <span>Ver Tienda</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="acciones_contenido">
+        <header class="barra_superior">
+            <div class="busqueda_general">
+                <i class="bi bi-search"></i>
+                <input type="text" id="busqueda-global-admin" placeholder="Buscar pedidos, clientes, productos...">
+            </div>
+
+            <div class="opciones_usaurio">
+                <div class="notificaciones">
+                    <i class="bi bi-bell"></i>
+                </div>
+                <div class="usario">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Usuario Zen</span>
+                    <i class="bi bi-chevron-down arrow"></i>
+                </div>
+            </div>
+        </header>
+
+        <section class="contenido">
+            <div class="informacion_cabecera" style="margin-bottom:14px;">
+                <div class="titulo_cabecera">
+                    <h2>Gestión de Clientes</h2>
+                    <p>Control de usuarios registrados, roles y bloqueo de cuentas</p>
+                </div>
+            </div>
+
+            <!-- MINI-KPIs CONECTADOS A MONGODB -->
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:14px;">
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#eef2ee; color:#2d3e33; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Total usuarios</p>
+                        <strong id="kpi-usr-total" style="font-size:15px; color:#222b25;">Cargando...</strong>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#e6f0e8; color:#2d5a3b; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Cuentas activas</p>
+                        <strong id="kpi-usr-activos" style="font-size:15px; color:#222b25;">Cargando...</strong>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#f9e6e6; color:#a94442; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-person-slash"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Bloqueados</p>
+                        <strong id="kpi-usr-bloqueados" style="font-size:15px; color:#222b25;">Cargando...</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contenedor_pedidos">
+                <div class="barra_herramientas">
+                    <div class="buscador_pedidos">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="buscador-usuarios-admin" placeholder="Buscar por nombre o correo...">
+                    </div>
+                    <div class="filtros_pedidos">
+                        <select id="filtro-estado-usuarios" class="boton_filtro" style="outline:none;">
+                            <option value="todos">Estado: Todos</option>
+                            <option value="activo">Activos</option>
+                            <option value="bloqueado">Bloqueados</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="contenedor_tabla">
+                    <table class="tabla_pedidos">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Correo</th>
+                                <th>Rol</th>
+                                <th>Puntos Zen</th>
+                                <th>Estado</th>
+                                <th style="text-align:center;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-tabla-usuarios">
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:30px; color:#888;">
+                                    Cargando clientes desde MongoDB...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+</div>
+
+<script src="./assets/js/appadmin.js"></script>
+</body>
+</html>

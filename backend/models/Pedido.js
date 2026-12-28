@@ -1,35 +1,31 @@
 const mongoose = require('mongoose');
 
 const pedidoSchema = new mongoose.Schema({
-  // Relacionamos el pedido con el usuario que lo compró
-  usuario: { type: mongoose.Schema.Types.ObjectId,  ref: 'Usuario', required: true },
-  
-  // Reemplaza a la tabla "detalle_pedido" (incrustamos los productos en un arreglo)
+  usuario: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
+
   items: [{
-    producto: { type: String, required: true }, // Ej: "Mesa de Comedor"
+    producto: { type: String, required: true },
     cantidad: { type: Number, required: true, min: 1 },
     precio_unitario: { type: Number, required: true }
   }],
-  
+
   total: { type: Number, required: true },
-  
-  // Reemplaza al modelo "Pago.js"
+
   pago: {
     metodo: { type: String, default: 'ePayco' },
     estado: { type: String, default: 'Pendiente' },
     referencia_epayco: { type: String }
   },
 
-  // Reemplaza al modelo "Envio.js"
   envio: {
-    estado: { type: String, default: 'Pendiente' }, // Pendiente, En camino, Entregado
+    estado: { type: String, default: 'Pendiente' }, // Pendiente, Preparando, En camino, Entregado, Cancelado
+    direccion: { type: String, trim: true },
+    telefono: { type: String, trim: true },
     numero_guia: { type: String },
     fecha_despacho: { type: Date }
   }
-}, { 
-  timestamps: true 
+}, {
+  timestamps: true
 });
-
-
 
 module.exports = mongoose.model('Pedido', pedidoSchema);

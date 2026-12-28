@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenSpace - Cupones</title>
+    <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="barra_lateral">
+        <div class="logo">
+            <h1><i class="bi bi-flower1" style="color:#849B87; margin-right:6px;"></i>ZenSpace</h1>
+        </div>
+        <nav class="menu">
+            <a href="./dashboard.html">
+                <i class="bi bi-house-door"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="./productos.html">
+                <i class="bi bi-box-seam"></i>
+                <span>Catálogo</span>
+            </a>
+            <a href="./pedidos.html">
+                <i class="bi bi-cart3"></i>
+                <span>Pedidos</span>
+            </a>
+            <a href="./usuarios.html">
+                <i class="bi bi-people"></i>
+                <span>Clientes</span>
+            </a>
+            <a href="./resenas.html">
+                <i class="bi bi-star"></i>
+                <span>Reseñas</span>
+            </a>
+            <a href="./cupones.html" class="active">
+                <i class="bi bi-ticket-perforated"></i>
+                <span>Cupones</span>
+            </a>
+            <a href="/index.html">
+                <i class="bi bi-shop-window"></i>
+                <span>Ver Tienda</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="acciones_contenido">
+        <header class="barra_superior">
+            <div class="busqueda_general">
+                <i class="bi bi-search"></i>
+                <input type="text" id="busqueda-global-admin" placeholder="Buscar pedidos, clientes, productos...">
+            </div>
+
+            <div class="opciones_usaurio">
+                <div class="notificaciones">
+                    <i class="bi bi-bell"></i>
+                </div>
+                <div class="usario">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Usuario Zen</span>
+                    <i class="bi bi-chevron-down arrow"></i>
+                </div>
+            </div>
+        </header>
+
+        <section class="contenido">
+            <div class="informacion_cabecera" style="margin-bottom:14px;">
+                <div class="titulo_cabecera">
+                    <h2>Cupones y Promociones</h2>
+                    <p>Gestiona códigos de descuento y reglas de fidelización con Puntos Zen</p>
+                </div>
+                <button class="btn-add" id="btn-abrir-modal-cupon" type="button">
+                    <i class="bi bi-plus-lg"></i>
+                    Nuevo Cupón
+                </button>
+            </div>
+
+            <!-- MINI-KPIs -->
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:14px;">
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#e6f0e8; color:#2d5a3b; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Cupones activos</p>
+                        <strong id="kpi-cup-activos" style="font-size:15px; color:#222b25;">0 activos</strong>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#f4f0e8; color:#849b87; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-percent"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Descuento máximo</p>
+                        <strong id="kpi-cup-max" style="font-size:15px; color:#222b25;">0%</strong>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#eef2ee; color:#2d3e33; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-stars"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Puntos Zen</p>
+                        <strong style="font-size:15px; color:#222b25;">Activos en tienda</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contenedor_pedidos">
+                <div class="barra_herramientas">
+                    <div class="buscador_pedidos">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="buscador-cupones-admin" placeholder="Buscar código de cupón...">
+                    </div>
+                    <div class="filtros_pedidos">
+                        <select id="filtro-estado-cupones" class="boton_filtro" style="outline:none;">
+                            <option value="todos">Estado: Todos</option>
+                            <option value="activo">Activos</option>
+                            <option value="expirado">Expirados</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="contenedor_tabla">
+                    <table class="tabla_pedidos">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descuento</th>
+                                <th>Usos</th>
+                                <th>Vencimiento</th>
+                                <th>Estado</th>
+                                <th style="text-align:center;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-tabla-cupones">
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:30px; color:#888;">
+                                    Aún no hay cupones registrados. Haz clic en <strong>Nuevo Cupón</strong> para crear uno.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+</div>
+
+<!-- MODAL CREAR CUPÓN -->
+<div id="modal-crear-cupon" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#ffffff; border-radius:14px; width:100%; max-width:460px; box-shadow:0 10px 30px rgba(0,0,0,0.2); padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E6E0D6; padding-bottom:12px; margin-bottom:16px;">
+            <h3 style="margin:0; font-size:18px; color:#2D3E33;"><i class="bi bi-ticket-perforated"></i> Nuevo Cupón ZenSpace</h3>
+            <button type="button" id="btn-cerrar-modal-cupon" style="background:none; border:none; font-size:22px; cursor:pointer; color:#777;">&times;</button>
+        </div>
+
+        <form id="form-crear-cupon" style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#333;">Código del Cupón *</label>
+                <input type="text" id="cupon-codigo" required placeholder="Ej: ZEN15" style="width:100%; padding:9px 12px; border:1px solid #E6E0D6; border-radius:6px; font-size:13px; text-transform:uppercase;">
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div>
+                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#333;">Descuento (%) *</label>
+                    <input type="number" id="cupon-descuento" min="1" max="100" required placeholder="15" style="width:100%; padding:9px 12px; border:1px solid #E6E0D6; border-radius:6px; font-size:13px;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#333;">Vencimiento *</label>
+                    <input type="date" id="cupon-vencimiento" required style="width:100%; padding:9px 12px; border:1px solid #E6E0D6; border-radius:6px; font-size:13px;">
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px; border-top:1px solid #E6E0D6; padding-top:12px;">
+                <button type="button" id="btn-cancelar-modal-cupon" style="padding:8px 16px; border:1px solid #E6E0D6; border-radius:6px; background:#F6F3EE; color:#2D3E33; cursor:pointer; font-weight:600;">Cancelar</button>
+                <button type="submit" style="padding:8px 18px; border:none; border-radius:6px; background:#2D3E33; color:#fff; cursor:pointer; font-weight:600;">Guardar Cupón</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="./assets/js/appadmin.js"></script>
+</body>
+</html>

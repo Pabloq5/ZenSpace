@@ -3,144 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>ZenSpace - Pedidos</title>
-
-    <link
-        rel="stylesheet" href="./assets/style.css"
-    >
-
-    <!-- Tu CSS que YA contiene el diseño general -->
-    <link rel="stylesheet" href="style.css">
-
-    <!-- CSS solamente de esta página -->
-    <link rel="stylesheet" href="pedidos.css">
+    <link rel="stylesheet" href="./assets/style.css">
 </head>
-
 <body>
 
-<div class="desboard">
+<div class="dashboard">
 
-    <!-- BARRA LATERAL -->
     <aside class="barra_lateral">
-
         <div class="logo">
-            <h1>ZenSpace</h1>
+            <h1><i class="bi bi-flower1" style="color:#849B87; margin-right:6px;"></i>ZenSpace</h1>
         </div>
-
-        <nav class="menu">
-
+<nav class="menu">
             <a href="./dashboard.html">
                 <i class="bi bi-house-door"></i>
                 <span>Inicio</span>
             </a>
-
             <a href="./productos.html">
                 <i class="bi bi-box-seam"></i>
                 <span>Catálogo</span>
             </a>
-
-            <a href="./pedidos.html" class="active">
+            <a href="./pedidos.html">
                 <i class="bi bi-cart3"></i>
                 <span>Pedidos</span>
             </a>
-
-            <a href="../Cliente/index.html">
+            <a href="./usuarios.html">
+                <i class="bi bi-people"></i>
+                <span>Clientes</span>
+            </a>
+            <a href="./resenas.html">
+                <i class="bi bi-star"></i>
+                <span>Reseñas</span>
+            </a>
+            <a href="./cupones.html">
+                <i class="bi bi-ticket-perforated"></i>
+                <span>Cupones</span>
+            </a>
+            <a href="/index.html">
                 <i class="bi bi-shop-window"></i>
                 <span>Ver Tienda</span>
             </a>
-
         </nav>
-
     </aside>
 
-
-    <!-- CONTENIDO PRINCIPAL -->
     <main class="acciones_contenido">
-
-        <!-- BARRA SUPERIOR -->
         <header class="barra_superior">
-
             <div class="busqueda_general">
-
                 <i class="bi bi-search"></i>
-
-                <input
-                    type="text"
-                    placeholder="Buscar pedidos, clientes, productos..."
-                >
-
+                <input type="text" id="busqueda-global-admin" placeholder="Buscar pedidos, clientes, productos...">
             </div>
 
-
             <div class="opciones_usaurio">
-
                 <div class="notificaciones">
                     <i class="bi bi-bell"></i>
                 </div>
-
                 <div class="usario">
-
                     <i class="bi bi-person-circle"></i>
-
                     <span>Usuario Zen</span>
-
-                    <i class="bi bi-chevron-down"></i>
-
+                    <i class="bi bi-chevron-down arrow"></i>
                 </div>
-
             </div>
-
         </header>
 
-
-        <!-- CONTENIDO -->
         <section class="contenido">
 
-            <div class="contenedor_pedidos">
+            <div class="informacion_cabecera" style="margin-bottom:14px;">
+                <div class="titulo_cabecera">
+                    <h2>Gestión de Pedidos</h2>
+                    <p>Control de pagos, estados de envío y números de guía en tiempo real</p>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <span style="padding:6px 12px; background:#e6f0e8; color:#2d5a3b; border-radius:8px; font-size:11px; font-weight:600; display:flex; align-items:center; gap:5px;">
+                        <i class="bi bi-check-circle"></i> Pagos conectados
+                    </span>
+                    <span style="padding:6px 12px; background:#f7eed6; color:#9a6e1f; border-radius:8px; font-size:11px; font-weight:600; display:flex; align-items:center; gap:5px;">
+                        <i class="bi bi-truck"></i> Logística activa
+                    </span>
+                </div>
+            </div>
 
-                <!-- BARRA DE HERRAMIENTAS -->
-                <div class="barra_herramientas">
-
-                    <div class="buscador_pedidos">
-
-                        <i class="bi bi-search"></i>
-
-                        <input
-                            type="text"
-                            placeholder="Buscar por ID o Cliente..."
-                        >
-
+            <!-- MINI-KPIs CONECTADOS A MONGODB -->
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:14px;">
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#eef2ee; color:#2d3e33; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-cart-check"></i>
                     </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Pedidos</p>
+                        <strong id="kpi-ped-total" style="font-size:15px; color:#222b25;">Cargando...</strong>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#f7eed6; color:#9a6e1f; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Por despachar</p>
+                        <strong id="kpi-ped-pendientes" style="font-size:15px; color:#222b25;">Cargando...</strong>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #e6e0d6; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:#e6f0e8; color:#2d5a3b; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                    <div>
+                        <p style="font-size:11px; color:#6c756e; margin:0;">Ingresos totales</p>
+                        <strong id="kpi-ped-ingresos" style="font-size:15px; color:#222b25;">Cargando...</strong>
+                    </div>
+                </div>
+            </div>
 
+            <div class="contenedor_pedidos">
+                <div class="barra_herramientas">
+                    <div class="buscador_pedidos">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="buscador-pedidos-admin" placeholder="Buscar por ID o Cliente...">
+                    </div>
 
                     <div class="filtros_pedidos">
+                        <select id="filtro-pago-pedidos" class="boton_filtro" style="outline:none;">
+                            <option value="todos">Estado de Pago: Todos</option>
+                            <option value="aprobado">Aprobado / Completado</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="cancelado">Cancelado / Rechazado</option>
+                        </select>
 
-                        <button class="boton_filtro">
-                            <i class="bi bi-funnel"></i>
-                            Fecha
-                        </button>
-
-                        <button class="boton_filtro">
-                            Estado de Pago
-                        </button>
-
-                        <button class="boton_filtro">
-                            Envío
-                        </button>
-
+                        <select id="filtro-envio-pedidos" class="boton_filtro" style="outline:none;">
+                            <option value="todos">Envío: Todos</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="preparando">Preparando</option>
+                            <option value="en camino">En camino</option>
+                            <option value="entregado">Entregado</option>
+                            <option value="cancelado">Cancelado</option>
+                        </select>
                     </div>
-
                 </div>
 
-
-                <!-- TABLA -->
                 <div class="contenedor_tabla">
-
                     <table class="tabla_pedidos">
-
                         <thead>
-
                             <tr>
                                 <th>ID</th>
                                 <th>Cliente</th>
@@ -150,262 +151,78 @@
                                 <th>Logística</th>
                                 <th>Acciones</th>
                             </tr>
-
                         </thead>
-
-                        <tbody>
-
+                        <tbody id="cuerpo-tabla-pedidos">
                             <tr>
-
-                                <td class="identificador_pedido">
-                                    #001
+                                <td colspan="7" style="text-align:center; padding:30px; color:#888;">
+                                    Cargando pedidos desde MongoDB...
                                 </td>
-
-                                <td>
-                                    Juan Pérez
-                                </td>
-
-                                <td>
-                                    19/04/26
-                                </td>
-
-                                <td class="valor_total">
-                                    $150.00
-                                </td>
-
-                                <td>
-                                    <span class="estado_pago aprobado">
-                                        Aprobado
-                                    </span>
-                                </td>
-
-                                <td class="logistica">
-                                    En camino
-                                </td>
-
-                                <td class="acciones_pedido">
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-
-                                </td>
-
                             </tr>
-
-
-                            <tr>
-
-                                <td class="identificador_pedido">
-                                    #002
-                                </td>
-
-                                <td>
-                                    Maria G.
-                                </td>
-
-                                <td>
-                                    19/04/26
-                                </td>
-
-                                <td class="valor_total">
-                                    $85.00
-                                </td>
-
-                                <td>
-                                    <span class="estado_pago revisado">
-                                        Revisado
-                                    </span>
-                                </td>
-
-                                <td class="logistica cancelado">
-                                    Cancelado
-                                </td>
-
-                                <td class="acciones_pedido">
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td class="identificador_pedido">
-                                    #003
-                                </td>
-
-                                <td>
-                                    Empresa SA
-                                </td>
-
-                                <td>
-                                    18/04/26
-                                </td>
-
-                                <td class="valor_total">
-                                    $2450.00
-                                </td>
-
-                                <td>
-                                    <span class="estado_pago aprobado">
-                                        Aprobado
-                                    </span>
-                                </td>
-
-                                <td class="logistica entregado">
-                                    Entregado
-                                </td>
-
-                                <td class="acciones_pedido">
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td class="identificador_pedido">
-                                    #004
-                                </td>
-
-                                <td>
-                                    Roberto Gómez
-                                </td>
-
-                                <td>
-                                    18/04/26
-                                </td>
-
-                                <td class="valor_total">
-                                    $320.50
-                                </td>
-
-                                <td>
-                                    <span class="estado_pago pendiente">
-                                        Pendiente
-                                    </span>
-                                </td>
-
-                                <td class="logistica preparando">
-                                    Preparando
-                                </td>
-
-                                <td class="acciones_pedido">
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td class="identificador_pedido">
-                                    #005
-                                </td>
-
-                                <td>
-                                    Ana Martínez
-                                </td>
-
-                                <td>
-                                    17/04/26
-                                </td>
-
-                                <td class="valor_total">
-                                    $120.00
-                                </td>
-
-                                <td>
-                                    <span class="estado_pago aprobado">
-                                        Aprobado
-                                    </span>
-                                </td>
-
-                                <td class="logistica">
-                                    En camino
-                                </td>
-
-                                <td class="acciones_pedido">
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-
-                                    <button class="boton_accion">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-
-                                </td>
-
-                            </tr>
-
                         </tbody>
-
                     </table>
-
                 </div>
 
-
-                <!-- PIE DE TABLA -->
                 <div class="pie_tabla">
-
-                    <span>
-                        Mostrando 1 a 5 de 42 registros
-                    </span>
-
+                    <span id="contador-registros-pedidos">Mostrando 0 registros</span>
                     <div class="paginacion">
-
-                        <button class="boton_pagina">
-                            <i class="bi bi-chevron-left"></i>
-                        </button>
-
-                        <span>1 de 10</span>
-
-                        <button class="boton_pagina">
-                            <i class="bi bi-chevron-right"></i>
-                        </button>
-
+                        <button class="boton_pagina" id="btn-pag-ant" type="button"><i class="bi bi-chevron-left"></i></button>
+                        <span id="texto-paginacion-pedidos">1 de 1</span>
+                        <button class="boton_pagina" id="btn-pag-sig" type="button"><i class="bi bi-chevron-right"></i></button>
                     </div>
-
                 </div>
-
             </div>
-
         </section>
-
     </main>
 
 </div>
 
+<!-- MODAL VER / EDITAR PEDIDO -->
+<div id="modal-pedido-admin" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#ffffff; border-radius:14px; width:100%; max-width:540px; max-height:90vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,0.2); padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E6E0D6; padding-bottom:12px; margin-bottom:16px;">
+            <h3 id="modal-pedido-titulo" style="margin:0; font-size:18px; color:#2D3E33;">Detalle del Pedido</h3>
+            <button type="button" id="btn-cerrar-modal-pedido" style="background:none; border:none; font-size:22px; cursor:pointer; color:#777;">&times;</button>
+        </div>
+
+        <div id="modal-pedido-detalle" style="font-size:13px; color:#374151; margin-bottom:16px;"></div>
+
+        <form id="form-actualizar-pedido" style="display:flex; flex-direction:column; gap:12px; border-top:1px solid #E6E0D6; padding-top:14px;">
+            <input type="hidden" id="pedido-id-actualizar">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div>
+                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#333;">Estado de Pago</label>
+                    <select id="pedido-estado-pago" style="width:100%; padding:8px; border:1px solid #E6E0D6; border-radius:6px; font-size:13px;">
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Completado">Completado</option>
+                        <option value="Aprobado">Aprobado</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#333;">Estado de Logística</label>
+                    <select id="pedido-estado-envio" style="width:100%; padding:8px; border:1px solid #E6E0D6; border-radius:6px; font-size:13px;">
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Preparando">Preparando</option>
+                        <option value="En camino">En camino</option>
+                        <option value="Entregado">Entregado</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#333;">Número de Guía</label>
+                <input type="text" id="pedido-numero-guia" placeholder="Ej: GUIA-ZEN-784920" style="width:100%; padding:8px; border:1px solid #E6E0D6; border-radius:6px; font-size:13px;">
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+                <button type="button" id="btn-cancelar-modal-pedido" style="padding:8px 16px; border:1px solid #E6E0D6; border-radius:6px; background:#F6F3EE; color:#2D3E33; cursor:pointer; font-weight:600;">Cerrar</button>
+                <button type="submit" style="padding:8px 18px; border:none; border-radius:6px; background:#2D3E33; color:#fff; cursor:pointer; font-weight:600;">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="./assets/js/appadmin.js"></script>
 </body>
 </html>
