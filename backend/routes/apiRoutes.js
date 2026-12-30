@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const mongoose = require('mongoose');
 
 // Controladores y Modelos
 const authCtrl = require('../controllers/authController');
@@ -104,6 +103,108 @@ router.get('/productos/:id', async (req, res) => {
     if (!producto) return res.status(404).json({ error: 'Producto no encontrado' });
     res.json(producto);
   } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+function escaparRegex(texto) {
+  return String(texto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function usuarioComproProducto(idUsuario, nombreProducto) {
+  const mongoose = require('mongoose');
+  if (!mongoose.Types.ObjectId.isValid(idUsuario)) return false;
+  const pedido = await Pedido.findOne({
+    usuario: idUsuario,
+    'items.producto': { $regex: new RegExp(`^${escaparRegex(nombreProducto)}$`, 'i') },
+    'pago.estado': { $ne: 'Rechazado' }
+  });
+  return Boolean(pedido);
+}
+
+router.get('/productos/:id/puede-resenar/:idUsuario', async (req, res) => {
+  try {
+    const producto = await Producto.findById(req.params.id);
+    if (!producto) return res.status(404).json({ error: 'Producto no encontrado' });
+
+    const compro = await usuarioComproProducto(req.params.idUsuario, producto.nombre);
+    const miResena = (producto.resenas || []).find(
+      (r) => String(r.usuario) === String(req.params.idUsuario)
+    );
+
+    res.json({
+      puedeResenar: compro,
+      yaReseno: Boolean(miResena),
+      miResena: miResena || null
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/productos/:id/resenas', async (req, res) => {
+  try {
+    const { usuarioId, calificacion, comentario } = req.body;
+    const estrellas = parseInt(calificacion, 10);
+
+    if (!usuarioId) {
+      return res.status(401).json({ error: 'Debes iniciar sesión para calificar un producto.' });
+    }
+    if (!estrellas || estrellas < 1 || estrellas > 5) {
+      return res.status(400).json({ error: 'La calificación debe ser entre 1 y 5 estrellas.' });
+    }
+    if (!comentario || !String(comentario).trim()) {
+      return res.status(400).json({ error: 'Por favor escribe un comentario sobre el producto.' });
+    }
+
+    const producto = await Producto.findById(req.params.id);
+    if (!producto) return res.status(404).json({ error: 'Producto no encontrado' });
+
+    const compro = await usuarioComproProducto(usuarioId, producto.nombre);
+    if (!compro) {
+      return res.status(403).json({
+        error: 'Solo los clientes que han comprado este producto pueden dejar una reseña.'
+      });
+    }
+
+    const usuario = await Usuario.findById(usuarioId).select('nombre avatar');
+    if (!usuario) return res.status(404).json({ error: 'Usuario no encontrado' });
+
+    const textoLimpio = String(comentario).trim();
+    const indiceExistente = (producto.resenas || []).findIndex(
+      (r) => String(r.usuario) === String(usuarioId)
+    );
+
+    if (indiceExistente > -1) {
+      producto.resenas[indiceExistente].calificacion = estrellas;
+      producto.resenas[indiceExistente].comentario = textoLimpio;
+      producto.resenas[indiceExistente].nombreUsuario = usuario.nombre;
+      producto.resenas[indiceExistente].avatarUsuario = usuario.avatar || '';
+      producto.resenas[indiceExistente].fecha = new Date();
+    } else {
+      producto.resenas.push({
+        usuario: usuario._id,
+        nombreUsuario: usuario.nombre,
+        avatarUsuario: usuario.avatar || '',
+        calificacion: estrellas,
+        comentario: textoLimpio,
+        fecha: new Date()
+      });
+    }
+
+    const total = producto.resenas.length;
+    const suma = producto.resenas.reduce((acc, r) => acc + Number(r.calificacion || 0), 0);
+    producto.totalResenas = total;
+    producto.calificacionPromedio = total > 0 ? Math.round((suma / total) * 10) / 10 : 0;
+
+    await producto.save();
+    const actualizado = await Producto.findById(producto._id).populate('categoria');
+
+    res.status(201).json({
+      mensaje: indiceExistente > -1 ? 'Reseña actualizada con éxito' : '¡Gracias por tu reseña!',
+      producto: actualizado
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.post('/productos', async (req, res) => {
@@ -519,6 +620,182 @@ router.delete('/cupones/:id', async (req, res) => {
     await Cupon.findByIdAndDelete(req.params.id);
     res.json({ mensaje: 'Cupón eliminado' });
   } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ==========================================
+// 8. PASARELA DE PAGOS - WOMPI SANDBOX
+// ==========================================
+function wompiKeysConfiguradas() {
+  const pub = process.env.WOMPI_PUBLIC_KEY || '';
+  const priv = process.env.WOMPI_PRIVATE_KEY || '';
+  const integrity = process.env.WOMPI_INTEGRITY_SECRET || '';
+  return (
+    pub.startsWith('pub_test_') && !pub.includes('REEMPLAZAR') &&
+    priv.startsWith('prv_test_') && !priv.includes('REEMPLAZAR') &&
+    integrity.length > 10 && !integrity.includes('REEMPLAZAR')
+  );
+}
+
+function consultarWompiSandbox(pathEndpoint, privateKey) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: 'sandbox.wompi.co',
+        path: pathEndpoint,
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${privateKey}`
+        }
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (chunk) => { data += chunk; });
+        res.on('end', () => {
+          try {
+            const parsed = JSON.parse(data);
+            resolve({ statusCode: res.statusCode, body: parsed });
+          } catch (e) {
+            reject(new Error('Respuesta inválida de Wompi Sandbox'));
+          }
+        });
+      }
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+router.post('/pagos/wompi/iniciar', async (req, res) => {
+  try {
+    if (!wompiKeysConfiguradas()) {
+      return res.status(400).json({
+        error: 'Las llaves de Wompi Sandbox no están configuradas en backend/config/.env (WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY, WOMPI_INTEGRITY_SECRET).'
+      });
+    }
+
+    const { total, usuarioId } = req.body;
+    const totalNumerico = parseFloat(total);
+    if (!totalNumerico || totalNumerico <= 0) {
+      return res.status(400).json({ error: 'El monto total del pedido debe ser mayor a 0.' });
+    }
+
+    // Convertir de USD (moneda mostrada en catálogo) a COP y luego a centavos (mínimo Wompi: $1,500 COP = 150000 centavos)
+    const trm = parseFloat(process.env.WOMPI_TRM) || 4000;
+    const totalCOP = Math.max(1500, Math.round(totalNumerico * trm));
+    const amountInCents = totalCOP * 100;
+    const currency = 'COP';
+    const sufijoUsuario = usuarioId ? String(usuarioId).slice(-6) : 'GUEST';
+    const reference = `ZEN-${Date.now()}-${sufijoUsuario}`;
+
+    const concatenated = `${reference}${amountInCents}${currency}${process.env.WOMPI_INTEGRITY_SECRET}`;
+    const signature = crypto.createHash('sha256').update(concatenated).digest('hex');
+
+    res.json({
+      publicKey: process.env.WOMPI_PUBLIC_KEY,
+      reference,
+      amountInCents,
+      currency,
+      signature,
+      totalCOP,
+      trm
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/pagos/wompi/verificar/:transactionId', async (req, res) => {
+  try {
+    if (!wompiKeysConfiguradas()) {
+      return res.status(400).json({
+        error: 'Las llaves de Wompi Sandbox no están configuradas en backend/config/.env.'
+      });
+    }
+
+    const { transactionId } = req.params;
+    const respuesta = await consultarWompiSandbox(
+      `/v1/transactions/${encodeURIComponent(transactionId)}`,
+      process.env.WOMPI_PRIVATE_KEY
+    );
+
+    if (respuesta.statusCode !== 200 || !respuesta.body?.data) {
+      return res.status(respuesta.statusCode || 502).json({
+        error: 'No se pudo verificar la transacción en Wompi Sandbox',
+        detalle: respuesta.body
+      });
+    }
+
+    const tx = respuesta.body.data;
+    res.json({
+      id: tx.id,
+      reference: tx.reference,
+      status: tx.status,
+      status_message: tx.status_message,
+      amount_in_cents: tx.amount_in_cents,
+      currency: tx.currency,
+      payment_method_type: tx.payment_method_type
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Webhook oficial de Wompi para eventos (ej: transaction.updated)
+router.post('/pagos/wompi/eventos', async (req, res) => {
+  try {
+    const evento = req.body;
+    const eventsSecret = process.env.WOMPI_EVENTS_SECRET || '';
+    const tieneSecretReal = eventsSecret && !eventsSecret.includes('REEMPLAZAR');
+
+    if (tieneSecretReal && evento?.signature?.properties && evento?.timestamp !== undefined) {
+      const propiedades = evento.signature.properties;
+      const dataObj = evento.data || {};
+
+      const valores = propiedades.map((ruta) => {
+        return ruta.split('.').reduce((acc, parte) => (acc && acc[parte] !== undefined ? acc[parte] : ''), dataObj);
+      }).join('');
+
+      const cadena = `${valores}${evento.timestamp}${eventsSecret}`;
+      const checksumCalculado = crypto.createHash('sha256').update(cadena).digest('hex');
+      const checksumRecibido = req.headers['x-event-checksum'] || evento.signature.checksum || '';
+
+      if (
+        checksumCalculado.length !== checksumRecibido.length ||
+        !crypto.timingSafeEqual(Buffer.from(checksumCalculado), Buffer.from(checksumRecibido))
+      ) {
+        return res.status(401).json({ error: 'Firma de evento Wompi inválida' });
+      }
+    }
+
+    if (evento?.event === 'transaction.updated' && evento?.data?.transaction) {
+      const tx = evento.data.transaction;
+      const nuevoEstado =
+        tx.status === 'APPROVED' ? 'Completado'
+        : tx.status === 'PENDING' ? 'Pendiente'
+        : 'Rechazado';
+
+      await Pedido.findOneAndUpdate(
+        {
+          $or: [
+            { 'pago.transaccion_id': tx.id },
+            { 'pago.referencia_wompi': tx.reference }
+          ]
+        },
+        {
+          'pago.estado': nuevoEstado,
+          'pago.transaccion_id': tx.id,
+          'pago.referencia_wompi': tx.reference
+        }
+      );
+      console.log(`📩 Evento Wompi [${tx.reference}]: ${tx.status} -> ${nuevoEstado}`);
+    }
+
+    res.status(200).json({ recibido: true });
+  } catch (error) {
+    console.error('Error procesando webhook Wompi:', error.message);
     res.status(500).json({ error: error.message });
   }
 });

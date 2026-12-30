@@ -637,6 +637,67 @@ document.addEventListener('DOMContentLoaded', () => {
     return String(cat);
   }
 
+  function escaparHTML(texto) {
+    return String(texto || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderizarEstrellasHTML(promedio) {
+    const val = Number(promedio || 0);
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      if (val >= i) {
+        html += '<i class="bi bi-star-fill"></i>';
+      } else if (val >= i - 0.5) {
+        html += '<i class="bi bi-star-half"></i>';
+      } else {
+        html += '<i class="bi bi-star"></i>';
+      }
+    }
+    return html;
+  }
+
+  function renderizarListaResenasHTML(resenas) {
+    if (!resenas || resenas.length === 0) {
+      return `
+        <div class="resenas-vacio">
+          <i class="bi bi-chat-square-text"></i>
+          <p>Este producto aún no tiene reseñas. ¡Sé el primero en compartir tu experiencia después de comprarlo!</p>
+        </div>
+      `;
+    }
+    const ordenadas = [...resenas].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+    return ordenadas.map(r => {
+      const fechaStr = r.fecha ? new Date(r.fecha).toLocaleDateString('es-CO', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+      const inicial = (r.nombreUsuario || 'U').charAt(0).toUpperCase();
+      const avatarHTML = r.avatarUsuario
+        ? `<img src="${r.avatarUsuario}" alt="${escaparHTML(r.nombreUsuario)}" class="resena-avatar-img">`
+        : `<span class="resena-avatar-inicial">${inicial}</span>`;
+      return `
+        <article class="resena-card">
+          <div class="resena-card-header">
+            <div class="resena-usuario-info">
+              ${avatarHTML}
+              <div>
+                <strong>${escaparHTML(r.nombreUsuario || 'Cliente ZenSpace')}</strong>
+                <span class="badge-compra-verificada"><i class="bi bi-patch-check-fill"></i> Compra verificada</span>
+              </div>
+            </div>
+            <div class="resena-meta-derecha">
+              <div class="resena-estrellas-item">${renderizarEstrellasHTML(r.calificacion)}</div>
+              <small>${fechaStr}</small>
+            </div>
+          </div>
+          <p class="resena-comentario">${escaparHTML(r.comentario)}</p>
+        </article>
+      `;
+    }).join('');
+  }
+
   function crearCardProductoHTML(prod) {
     const catNombre = obtenerNombreCategoria(prod.categoria);
     const img = obtenerRutaImagen(prod.imagen_url);
@@ -644,6 +705,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const desc = prod.descripcion || 'Pieza artesanal de diseño Japandi con acabados de alta calidad.';
     const esFav = esFavorito(prod);
     const agotado = prod.stock <= 0 || prod.estado === false;
+    const totalRes = Number(prod.totalResenas || (prod.resenas ? prod.resenas.length : 0) || 0);
+    const prom = totalRes > 0 ? Number(prod.calificacionPromedio || 0).toFixed(1) : 'Nuevo';
 
     return `
       <article class="card-producto" data-id="${prod._id}" style="cursor: pointer;">
@@ -657,7 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="contenido-producto">
           <div class="encabezado">
             <span class="marcar-categoria">${catNombre}</span>
-            <span class="btn-estrella"><i class="bi bi-star"> 4.9</i></span>
+            <span class="btn-estrella"><i class="bi ${totalRes > 0 ? 'bi-star-fill' : 'bi-star'}"> ${prom}</i></span>
           </div>
           <h3>${prod.nombre}</h3>
           <p>${desc}</p>     
@@ -732,6 +795,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const puntosZen = Math.floor(prod.precio / 10);
     const esFav = esFavorito(prod);
     const enStock = stock > 0 && estado;
+    const resenas = Array.isArray(prod.resenas) ? prod.resenas : [];
+    const totalResenas = Number(prod.totalResenas ?? resenas.length ?? 0);
+    const promedio = totalResenas > 0 ? Number(prod.calificacionPromedio || 0) : 0;
+    const promedioTexto = totalResenas > 0 ? promedio.toFixed(1) : '0.0';
+    const textoConteo = totalResenas === 1 ? '1 reseña' : `${totalResenas} reseñas`;
 
     return `
       <section class="detalle-producto-spa">
@@ -763,13 +831,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="detalle-col-info">
             <div class="detalle-header-info">
               <span class="marcar-categoria">${catNombre}</span>
-              <div class="detalle-calificacion">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-half"></i>
-                <span>4.9 (42 reseñas)</span>
+              <div class="detalle-calificacion" id="detalle-calificacion-top">
+                ${renderizarEstrellasHTML(promedio)}
+                <span>${promedioTexto} (${textoConteo})</span>
               </div>
             </div>
 
@@ -858,6 +922,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="fila-ficha"><span>Estado de venta:</span> <strong>${estado ? 'Activo en tienda' : 'Inactivo'}</strong></div>
                 <div class="fila-ficha"><span>Estilo de diseño:</span> <strong>Japandi / Wabi-Sabi</strong></div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección de Ranking y Reseñas Reales -->
+        <div class="detalle-resenas-seccion" id="detalle-resenas-seccion">
+          <div class="resenas-encabezado">
+            <div>
+              <h2>Opiniones y Calificación</h2>
+              <p>Solo clientes que han comprado este producto pueden dejar su valoración.</p>
+            </div>
+            <div class="resenas-resumen-caja" id="resenas-resumen-promedio">
+              <strong class="resenas-nota-grande">${promedioTexto}</strong>
+              <div>
+                <div class="resenas-estrellas-resumen">${renderizarEstrellasHTML(promedio)}</div>
+                <span>${textoConteo}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="resenas-layout">
+            <div class="resena-formulario-box" id="resena-formulario-contenedor">
+              <p style="color: #777; font-size: 14px;">Verificando disponibilidad para calificar...</p>
+            </div>
+
+            <div class="resenas-lista" id="resenas-lista-contenedor">
+              ${renderizarListaResenasHTML(resenas)}
             </div>
           </div>
         </div>
@@ -977,6 +1068,178 @@ document.addEventListener('DOMContentLoaded', () => {
           btnVisualizador.classList.remove('agregado');
         }, 2000);
       };
+    }
+
+    inicializarSeccionResenasSPA(producto);
+  }
+
+  async function inicializarSeccionResenasSPA(producto) {
+    const formContenedor = document.getElementById('resena-formulario-contenedor');
+    if (!formContenedor || !producto || !producto._id) return;
+
+    const usuario = obtenerUsuarioLogueado();
+    if (!usuario || !(usuario._id || usuario.id)) {
+      formContenedor.innerHTML = `
+        <div class="resena-bloqueo">
+          <i class="bi bi-lock"></i>
+          <h4>¿Ya compraste este producto?</h4>
+          <p>Inicia sesión con tu cuenta para calificarlo con estrellas y dejar tu comentario.</p>
+          <a href="login.html" class="btn-resena-login">Iniciar sesión</a>
+        </div>
+      `;
+      return;
+    }
+
+    const userId = usuario._id || usuario.id;
+    try {
+      const res = await fetch(`${API_URL}/productos/${producto._id}/puede-resenar/${userId}`);
+      const permiso = await res.json();
+
+      if (!res.ok || !permiso.puedeResenar) {
+        formContenedor.innerHTML = `
+          <div class="resena-bloqueo">
+            <i class="bi bi-bag-check"></i>
+            <h4>Calificación exclusiva para compradores</h4>
+            <p>Solo puedes rankear este producto y dejar una reseña después de haberlo comprado.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let calificacionSeleccionada = permiso.miResena ? Number(permiso.miResena.calificacion) : 0;
+      const comentarioPrevio = permiso.miResena ? permiso.miResena.comentario : '';
+
+      formContenedor.innerHTML = `
+        <form class="form-resena-zen" id="form-resena-zen">
+          <h4>${permiso.yaReseno ? 'Edita tu reseña' : 'Califica este producto'}</h4>
+          <p class="form-resena-sub">Selecciona de 1 a 5 estrellas y cuéntanos tu experiencia.</p>
+
+          <div class="selector-estrellas-zen" id="selector-estrellas-zen" role="radiogroup" aria-label="Calificación">
+            ${[1, 2, 3, 4, 5].map(n => `
+              <button type="button" class="btn-estrella-input ${n <= calificacionSeleccionada ? 'activa' : ''}" data-valor="${n}" title="${n} ${n === 1 ? 'estrella' : 'estrellas'}">
+                <i class="bi ${n <= calificacionSeleccionada ? 'bi-star-fill' : 'bi-star'}"></i>
+              </button>
+            `).join('')}
+            <span class="texto-valor-estrella" id="texto-valor-estrella">${calificacionSeleccionada > 0 ? `${calificacionSeleccionada} / 5` : 'Sin seleccionar'}</span>
+          </div>
+
+          <textarea id="input-comentario-resena" rows="4" maxlength="800" placeholder="Escribe tu comentario sobre la calidad, acabados o diseño..." required>${escaparHTML(comentarioPrevio)}</textarea>
+
+          <button type="submit" class="btn-enviar-resena" id="btn-enviar-resena">
+            <i class="bi bi-send"></i> ${permiso.yaReseno ? 'Actualizar Reseña' : 'Publicar Reseña'}
+          </button>
+          <p class="resena-feedback" id="resena-feedback"></p>
+        </form>
+      `;
+
+      const botonesEstrella = formContenedor.querySelectorAll('.btn-estrella-input');
+      const textoValor = document.getElementById('texto-valor-estrella');
+
+      function pintarEstrellasInput(valor) {
+        botonesEstrella.forEach(btn => {
+          const v = Number(btn.dataset.valor);
+          const icono = btn.querySelector('i');
+          if (v <= valor) {
+            btn.classList.add('activa');
+            if (icono) { icono.classList.remove('bi-star'); icono.classList.add('bi-star-fill'); }
+          } else {
+            btn.classList.remove('activa');
+            if (icono) { icono.classList.remove('bi-star-fill'); icono.classList.add('bi-star'); }
+          }
+        });
+      }
+
+      botonesEstrella.forEach(btn => {
+        btn.addEventListener('mouseenter', () => pintarEstrellasInput(Number(btn.dataset.valor)));
+        btn.addEventListener('mouseleave', () => pintarEstrellasInput(calificacionSeleccionada));
+        btn.addEventListener('click', () => {
+          calificacionSeleccionada = Number(btn.dataset.valor);
+          pintarEstrellasInput(calificacionSeleccionada);
+          if (textoValor) textoValor.textContent = `${calificacionSeleccionada} / 5`;
+        });
+      });
+
+      const form = document.getElementById('form-resena-zen');
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const feedback = document.getElementById('resena-feedback');
+        const comentario = document.getElementById('input-comentario-resena')?.value.trim();
+        const btnEnviar = document.getElementById('btn-enviar-resena');
+
+        if (!calificacionSeleccionada || calificacionSeleccionada < 1 || calificacionSeleccionada > 5) {
+          if (feedback) { feedback.textContent = 'Por favor selecciona entre 1 y 5 estrellas.'; feedback.style.color = '#c62828'; }
+          return;
+        }
+        if (!comentario) {
+          if (feedback) { feedback.textContent = 'Por favor escribe un comentario.'; feedback.style.color = '#c62828'; }
+          return;
+        }
+
+        btnEnviar.disabled = true;
+        btnEnviar.innerHTML = '<i class="bi bi-arrow-repeat"></i> Guardando...';
+
+        try {
+          const postRes = await fetch(`${API_URL}/productos/${producto._id}/resenas`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              usuarioId: userId,
+              calificacion: calificacionSeleccionada,
+              comentario
+            })
+          });
+          const data = await postRes.json();
+          if (!postRes.ok) throw new Error(data.error || 'No se pudo guardar tu reseña');
+
+          const prodActualizado = data.producto;
+          // Actualizar caché global
+          const idx = productosGlobales.findIndex(p => String(p._id) === String(prodActualizado._id));
+          if (idx > -1) productosGlobales[idx] = prodActualizado;
+
+          // Actualizar UI en vivo
+          const totalRes = Number(prodActualizado.totalResenas || 0);
+          const prom = totalRes > 0 ? Number(prodActualizado.calificacionPromedio || 0) : 0;
+          const promTexto = totalRes > 0 ? prom.toFixed(1) : '0.0';
+          const conteoStr = totalRes === 1 ? '1 reseña' : `${totalRes} reseñas`;
+
+          const topCalif = document.getElementById('detalle-calificacion-top');
+          if (topCalif) {
+            topCalif.innerHTML = `${renderizarEstrellasHTML(prom)} <span>${promTexto} (${conteoStr})</span>`;
+          }
+
+          const resumenCaja = document.getElementById('resenas-resumen-promedio');
+          if (resumenCaja) {
+            resumenCaja.innerHTML = `
+              <strong class="resenas-nota-grande">${promTexto}</strong>
+              <div>
+                <div class="resenas-estrellas-resumen">${renderizarEstrellasHTML(prom)}</div>
+                <span>${conteoStr}</span>
+              </div>
+            `;
+          }
+
+          const listaContenedor = document.getElementById('resenas-lista-contenedor');
+          if (listaContenedor) {
+            listaContenedor.innerHTML = renderizarListaResenasHTML(prodActualizado.resenas || []);
+          }
+
+          if (feedback) {
+            feedback.textContent = data.mensaje || '¡Reseña guardada!';
+            feedback.style.color = '#2e7d32';
+          }
+          btnEnviar.innerHTML = '<i class="bi bi-check2"></i> Actualizar Reseña';
+        } catch (err) {
+          if (feedback) {
+            feedback.textContent = err.message || 'Error al publicar reseña.';
+            feedback.style.color = '#c62828';
+          }
+          btnEnviar.innerHTML = '<i class="bi bi-send"></i> Publicar Reseña';
+        } finally {
+          btnEnviar.disabled = false;
+        }
+      });
+    } catch (err) {
+      formContenedor.innerHTML = `<p style="color: #888; font-size: 14px;">No se pudo verificar el estado de compra en este momento.</p>`;
     }
   }
 
@@ -2401,57 +2664,34 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
 
               <div class="metodos-pago">
-                <label class="metodo-card metodo-tarjeta activo" style="cursor: pointer;"> 
-                  <input type="radio" name="metodo_pago_spa" value="Tarjeta" checked>
+                <label class="metodo-card metodo-wompi activo" style="cursor: pointer;"> 
+                  <input type="radio" name="metodo_pago_spa" value="Wompi" checked>
                   <div class="icono-pago">
-                    <i class="bi bi-credit-card"></i>
+                    <i class="bi bi-shield-lock"></i>
                   </div>
                   <div>
-                    <strong>Tarjeta débito o crédito</strong>
-                    <p>Visa, Mastercard y otras tarjetas</p>
+                    <strong>Wompi Sandbox (Prueba)</strong>
+                    <p>Tarjeta, Nequi, PSE o Bancolombia en modo pruebas</p>
                   </div>
                   <i class="bi bi-check-circle check-pago"></i>
                 </label>
 
-                <label class="metodo-card metodo-epayco" style="cursor: pointer;">
-                  <input type="radio" name="metodo_pago_spa" value="ePayco">
+                <label class="metodo-card metodo-simulado" style="cursor: pointer;">
+                  <input type="radio" name="metodo_pago_spa" value="Simulado">
                   <div class="icono-pago">
                     <i class="bi bi-wallet2"></i>
                   </div>
                   <div>
-                    <strong>ePayco / PSE / Efectivo</strong>
-                    <p>Transferencia bancaria o efectivo</p>
+                    <strong>Pago Simulado Local</strong>
+                    <p>Confirmación directa sin pasarela externa</p>
                   </div>
                   <i class="bi bi-circle check-pago"></i>
                 </label>
               </div>
 
-              <div class="datos-tarjeta" id="contenedor-datos-tarjeta-spa" style="margin-top: 20px;">
-                <div class="campo-compra campo-completo">
-                  <label for="numero-tarjeta-spa">Número de tarjeta</label>
-                  <div class="input-icono">
-                    <i class="bi bi-credit-card"></i>
-                    <input type="text" id="numero-tarjeta-spa" placeholder="0000 0000 0000 0000" maxlength="19">
-                  </div>
-                </div>
-
-                <div class="fila-campos">
-                  <div class="campo-compra">
-                    <label for="titular-spa">Nombre del titular</label>
-                    <div class="input-icono">
-                      <i class="bi bi-person"></i>
-                      <input type="text" id="titular-spa" placeholder="Como aparece en la tarjeta">
-                    </div>
-                  </div>
-
-                  <div class="campo-compra">
-                    <label for="vencimiento-spa">Vencimiento (MM/AA)</label>
-                    <div class="input-icono">
-                      <i class="bi bi-calendar"></i>
-                      <input type="text" id="vencimiento-spa" placeholder="MM / AA" maxlength="5">
-                    </div>
-                  </div>
-                </div>
+              <div id="contenedor-info-wompi-spa" style="margin-top: 18px; padding: 14px 16px; background: #FAF8F5; border: 1px solid #ECE7E1; border-radius: 12px; font-size: 13px; color: #555; line-height: 1.5;">
+                <strong style="color: #2f3e2e; display: block; margin-bottom: 4px;"><i class="bi bi-info-circle"></i> Modo Pruebas Wompi Sandbox</strong>
+                Al hacer clic en <em>Pagar con Wompi</em> se abrirá la pasarela oficial de pruebas en <strong>COP</strong> (tasa ref. $1 USD = $4,000 COP). Puedes probar con tarjetas de prueba Visa/Mastercard o Nequi Sandbox.
               </div>
             </section>
 
@@ -2503,7 +2743,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <button class="btn-pagar" id="btn-confirmar-pago-spa" style="cursor: pointer;">
-              <i class="bi bi-lock"></i> Pagar Ahora
+              <i class="bi bi-shield-lock"></i> Pagar con Wompi
             </button>
 
             <p class="pago-seguro">
@@ -2519,8 +2759,9 @@ document.addEventListener('DOMContentLoaded', () => {
       restaurarVistaCarrito();
     });
 
-    // 2. Manejo de métodos de pago (mostrar/ocultar tarjeta)
-    const contenedorTarjetaSPA = document.getElementById('contenedor-datos-tarjeta-spa');
+    // 2. Manejo de métodos de pago (Wompi Sandbox vs Simulado)
+    const infoWompiSPA = document.getElementById('contenedor-info-wompi-spa');
+    const btnPagarSPA = document.getElementById('btn-confirmar-pago-spa');
     const radiosPagoSPA = document.querySelectorAll('input[name="metodo_pago_spa"]');
     radiosPagoSPA.forEach(radio => {
       radio.addEventListener('change', () => {
@@ -2533,7 +2774,7 @@ document.addEventListener('DOMContentLoaded', () => {
             icono.classList.add('bi-circle');
           }
         });
-        
+
         const cardSeleccionada = radio.closest('.metodo-card');
         if (cardSeleccionada) {
           cardSeleccionada.classList.add('activo');
@@ -2544,13 +2785,81 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        if (contenedorTarjetaSPA) {
-          contenedorTarjetaSPA.style.display = radio.value === 'Tarjeta' ? 'block' : 'none';
+        const esWompi = radio.value === 'Wompi';
+        if (infoWompiSPA) infoWompiSPA.style.display = esWompi ? 'block' : 'none';
+        if (btnPagarSPA) {
+          btnPagarSPA.innerHTML = esWompi
+            ? '<i class="bi bi-shield-lock"></i> Pagar con Wompi'
+            : '<i class="bi bi-lock"></i> Pagar Ahora';
         }
       });
     });
 
-    // 3. Procesar compra al hacer clic en "Pagar Ahora"
+    async function registrarPedidoEnBackend({ nombre, correo, telefono, direccion, ciudad, depto, metodoPago, estadoPago, referenciaWompi, transaccionId }) {
+      const itemsPedido = items.map(item => ({
+        producto: item.nombre,
+        cantidad: item.cantidad,
+        precio_unitario: item.precio
+      }));
+
+      const datosPedido = {
+        usuario: usuarioActual._id || usuarioActual.id,
+        items: itemsPedido,
+        total: totalCompra,
+        pago: {
+          metodo: metodoPago,
+          estado: estadoPago,
+          referencia_wompi: referenciaWompi || undefined,
+          transaccion_id: transaccionId || undefined
+        },
+        envio: {
+          estado: 'Pendiente',
+          direccion: `${direccion}, ${ciudad} (${depto})`,
+          telefono: telefono
+        }
+      };
+
+      const res = await fetch(`${API_URL}/pedidos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datosPedido)
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || 'Error al procesar el pedido');
+      }
+
+      const resData = await res.json();
+      const idPedido = resData.idPedido || resData._id || 'ZEN-' + Date.now();
+
+      try {
+        await fetch(`${API_URL}/carrito/${usuarioActual._id || usuarioActual.id}/vaciar`, { method: 'DELETE' });
+      } catch (errVaciar) {
+        console.warn('Error al vaciar carrito:', errVaciar);
+      }
+
+      try {
+        const puntosGanados = Math.floor(totalCompra * 0.1);
+        if (puntosGanados > 0) {
+          await fetch(`${API_URL}/puntos/sumar`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_usuario: usuarioActual._id || usuarioActual.id, puntos: puntosGanados })
+          });
+          if (usuarioActual.puntos !== undefined) usuarioActual.puntos += puntosGanados;
+          else if (usuarioActual.puntos_zen !== undefined) usuarioActual.puntos_zen += puntosGanados;
+          else usuarioActual.puntos = puntosGanados;
+          localStorage.setItem('zenspace-usuario', JSON.stringify(usuarioActual));
+        }
+      } catch (errPuntos) {
+        console.warn('Error al sumar puntos:', errPuntos);
+      }
+
+      mostrarExitoCheckoutSPA(nombre, correo, idPedido, totalCompra, metodoPago, referenciaWompi);
+    }
+
+    // 3. Procesar compra al hacer clic en "Pagar con Wompi" o "Pagar Ahora"
     document.getElementById('btn-confirmar-pago-spa')?.addEventListener('click', async (e) => {
       e.preventDefault();
 
@@ -2560,90 +2869,119 @@ document.addEventListener('DOMContentLoaded', () => {
       const direccion = document.getElementById('checkout-direccion')?.value.trim();
       const ciudad = document.getElementById('checkout-ciudad')?.value.trim();
       const depto = document.getElementById('checkout-depto')?.value.trim();
-      const metodoSeleccionado = document.querySelector('input[name="metodo_pago_spa"]:checked')?.value || 'Tarjeta';
+      const metodoSeleccionado = document.querySelector('input[name="metodo_pago_spa"]:checked')?.value || 'Wompi';
 
       if (!nombre || !correo || !telefono || !direccion || !ciudad || !depto) {
         return alert('Por favor completa todos los datos de contacto y entrega requeridos.');
       }
 
       const btnPagar = document.getElementById('btn-confirmar-pago-spa');
-      btnPagar.innerHTML = '<i class="bi bi-arrow-repeat" style="animation: spin 1s linear infinite;"></i> Procesando pago...';
+      const restaurarBoton = () => {
+        btnPagar.innerHTML = metodoSeleccionado === 'Wompi'
+          ? '<i class="bi bi-shield-lock"></i> Pagar con Wompi'
+          : '<i class="bi bi-lock"></i> Pagar Ahora';
+        btnPagar.disabled = false;
+      };
+
+      btnPagar.innerHTML = '<i class="bi bi-arrow-repeat" style="animation: spin 1s linear infinite;"></i> Iniciando pago...';
       btnPagar.disabled = true;
 
       try {
-        const itemsPedido = items.map(item => ({
-          producto: item.nombre,
-          cantidad: item.cantidad,
-          precio_unitario: item.precio
-        }));
-
-        const datosPedido = {
-          usuario: usuarioActual._id || usuarioActual.id,
-          items: itemsPedido,
-          total: totalCompra,
-          pago: {
-            metodo: metodoSeleccionado,
-            estado: 'Completado'
-          },
-          envio: {
-            estado: 'Pendiente',
-            direccion: `${direccion}, ${ciudad} (${depto})`,
-            telefono: telefono
+        if (metodoSeleccionado === 'Wompi') {
+          if (typeof WidgetCheckout === 'undefined') {
+            throw new Error('No se pudo cargar el widget de Wompi. Verifica tu conexión a internet.');
           }
-        };
 
-        const res = await fetch(`${API_URL}/pedidos`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(datosPedido)
+          const initRes = await fetch(`${API_URL}/pagos/wompi/iniciar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              total: totalCompra,
+              usuarioId: usuarioActual._id || usuarioActual.id
+            })
+          });
+
+          const initData = await initRes.json();
+          if (!initRes.ok) {
+            throw new Error(initData.error || 'No se pudo iniciar la transacción con Wompi Sandbox.');
+          }
+
+          const telefonoLimpio = telefono.replace(/\D/g, '').slice(-10) || '3000000000';
+          const checkout = new WidgetCheckout({
+            currency: initData.currency,
+            amountInCents: initData.amountInCents,
+            reference: initData.reference,
+            publicKey: initData.publicKey,
+            signature: { integrity: initData.signature },
+            customerData: {
+              email: correo,
+              fullName: nombre,
+              phoneNumber: telefonoLimpio,
+              phoneNumberPrefix: '+57'
+            }
+          });
+
+          checkout.open(async (result) => {
+            const transaction = result?.transaction;
+            if (!transaction || !transaction.id) {
+              restaurarBoton();
+              return;
+            }
+
+            try {
+              btnPagar.innerHTML = '<i class="bi bi-arrow-repeat" style="animation: spin 1s linear infinite;"></i> Verificando pago...';
+              const verifyRes = await fetch(`${API_URL}/pagos/wompi/verificar/${encodeURIComponent(transaction.id)}`);
+              const verifyData = await verifyRes.json();
+              if (!verifyRes.ok) {
+                throw new Error(verifyData.error || 'Error verificando la transacción en Wompi.');
+              }
+
+              if (verifyData.status === 'APPROVED' || verifyData.status === 'PENDING') {
+                await registrarPedidoEnBackend({
+                  nombre,
+                  correo,
+                  telefono,
+                  direccion,
+                  ciudad,
+                  depto,
+                  metodoPago: `Wompi Sandbox (${verifyData.payment_method_type || 'CARD'})`,
+                  estadoPago: verifyData.status === 'APPROVED' ? 'Completado' : 'Pendiente',
+                  referenciaWompi: verifyData.reference || initData.reference,
+                  transaccionId: verifyData.id
+                });
+              } else {
+                alert(`La transacción fue ${verifyData.status}. ${verifyData.status_message || 'Intenta con otra tarjeta o método de prueba.'}`);
+                restaurarBoton();
+              }
+            } catch (errVerify) {
+              console.error('Error verificando Wompi:', errVerify);
+              alert(errVerify.message || 'Error al verificar el pago en Wompi.');
+              restaurarBoton();
+            }
+          });
+          return;
+        }
+
+        // Pago Simulado Local
+        await registrarPedidoEnBackend({
+          nombre,
+          correo,
+          telefono,
+          direccion,
+          ciudad,
+          depto,
+          metodoPago: 'Pago Simulado',
+          estadoPago: 'Completado'
         });
-
-        if (!res.ok) {
-          const errData = await res.json();
-          throw new Error(errData.error || 'Error al procesar el pedido');
-        }
-
-        const resData = await res.json();
-        const idPedido = resData.idPedido || resData._id || 'ZEN-' + Date.now();
-
-        // Vaciar carrito en MongoDB
-        try {
-          await fetch(`${API_URL}/carrito/${usuarioActual._id || usuarioActual.id}/vaciar`, { method: 'DELETE' });
-        } catch (errVaciar) {
-          console.warn('Error al vaciar carrito:', errVaciar);
-        }
-
-        // Sumar puntos Zen
-        try {
-          const puntosGanados = Math.floor(totalCompra * 0.1);
-          if (puntosGanados > 0) {
-            await fetch(`${API_URL}/puntos/sumar`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id_usuario: usuarioActual._id || usuarioActual.id, puntos: puntosGanados })
-            });
-            if (usuarioActual.puntos !== undefined) usuarioActual.puntos += puntosGanados;
-            else if (usuarioActual.puntos_zen !== undefined) usuarioActual.puntos_zen += puntosGanados;
-            else usuarioActual.puntos = puntosGanados;
-            localStorage.setItem('zenspace-usuario', JSON.stringify(usuarioActual));
-          }
-        } catch (errPuntos) {
-          console.warn('Error al sumar puntos:', errPuntos);
-        }
-
-        // Mostrar pantalla de éxito SPA
-        mostrarExitoCheckoutSPA(nombre, correo, idPedido, totalCompra, metodoSeleccionado);
-
       } catch (err) {
         console.error('Error al pagar:', err);
         alert(err.message || 'Error al procesar el pago. Inténtalo nuevamente.');
-        btnPagar.innerHTML = '<i class="bi bi-lock"></i> Pagar Ahora';
-        btnPagar.disabled = false;
+        restaurarBoton();
       }
     });
   }
 
-  function mostrarExitoCheckoutSPA(nombre, correo, idPedido, totalCompra, metodo) {
+  function mostrarExitoCheckoutSPA(nombre, correo, idPedido, totalCompra, metodo, referenciaWompi) {
     if (!seccionCarritoSPA) return;
     if (headerCarritoTexto) headerCarritoTexto.textContent = 'Pedido Confirmado';
 
@@ -2671,6 +3009,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="color: #888; font-size: 13px; display: block;">Método</span>
             <strong style="color: #444; font-size: 14px;">${metodo}</strong>
           </div>
+          ${referenciaWompi ? `
+          <div>
+            <span style="color: #888; font-size: 13px; display: block;">Referencia Wompi</span>
+            <strong style="color: #444; font-size: 13px; font-family: monospace;">${referenciaWompi}</strong>
+          </div>` : ''}
         </div>
 
         <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">

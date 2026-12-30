@@ -12,9 +12,11 @@ const pedidoSchema = new mongoose.Schema({
   total: { type: Number, required: true },
 
   pago: {
-    metodo: { type: String, default: 'ePayco' },
+    metodo: { type: String, default: 'Wompi Sandbox' },
     estado: { type: String, default: 'Pendiente' },
-    referencia_epayco: { type: String }
+    referencia_epayco: { type: String },
+    referencia_wompi: { type: String },
+    transaccion_id: { type: String }
   },
 
   envio: {
